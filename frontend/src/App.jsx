@@ -12,19 +12,21 @@ import Erase from "./pages/Erase";
 import Trail from "./pages/Trail";
 import Verify from "./pages/Verify";
 import Rules from "./pages/Rules";
+import Audit from "./pages/Audit";
 
 const links = [
-  ["/", "盘面"],
-  ["/media", "介质"],
   ["/io", "读写"],
-  ["/bad", "坏块"],
-  ["/spare", "备块"],
-  ["/map", "映射"],
   ["/inflight", "在途"],
-  ["/wear", "磨损"],
+  ["/audit", "对拍夹具"],
+  ["/", "盘面"],
+  ["/map", "映射"],
+  ["/media", "介质"],
+  ["/spare", "备块"],
   ["/erase", "擦除"],
   ["/trail", "迁迹"],
   ["/verify", "核读"],
+  ["/bad", "坏块"],
+  ["/wear", "磨损"],
   ["/rules", "块规"],
 ];
 
@@ -35,7 +37,7 @@ export default function App() {
         <div className="mark">楔</div>
         <div>
           <div className="stamp-name">备块楔</div>
-          <div className="stamp-sub">读写打到坏块就改指备用块。磨损、软错、擦除和半截迁写都要和映射对上。</div>
+          <div className="stamp-sub">读写打到坏块就改指备用块。半截乙逻辑5：映射指空、旧块留半截，一次只听一种，补齐/回退收口，对拍同屏算账。</div>
         </div>
       </header>
       <div className="body">
@@ -48,6 +50,7 @@ export default function App() {
             <Route path="/spare" element={<Spare />} />
             <Route path="/map" element={<MapTable />} />
             <Route path="/inflight" element={<Inflight />} />
+            <Route path="/audit" element={<Audit />} />
             <Route path="/wear" element={<Wear />} />
             <Route path="/erase" element={<Erase />} />
             <Route path="/trail" element={<Trail />} />

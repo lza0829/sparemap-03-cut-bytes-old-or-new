@@ -81,3 +81,20 @@ button.ghost { background: transparent; color: var(--brass); border: 1px solid v
   padding: 14px 16px; max-width: 520px;
 }
 .tag { margin-left: 8px; padding: 2px 6px; border-radius: 6px; background: #2a3344; }
+.tag-red { background: #4a1d14; color: #ffb4a2; }
+.tag-green { background: #1d3a28; color: var(--good); }
+.tag.big { font-size: 14px; padding: 6px 10px; }
+.red { color: var(--oxide); }
+.green { color: var(--good); }
+.brass { color: var(--brass); }
+.small { font-size: 11px; }
+.hint { font-family: "IBM Plex Mono", monospace; font-size: 12px; opacity: 0.82; line-height: 1.7; }
+.row-drift { background: #2a1c14; }
+.row-red { background: #3a1710; }
+.row-green { background: #16281d; }
+h3 { margin: 18px 0 8px; color: var(--brass); font-size: 16px; }
+label.check { display: flex; align-items: center; gap: 6px; }
+label.check input { width: auto; }
+.readback { margin-top: 12px; }
+.paper { border-style: dashed; border-color: var(--brass); }
+.sheet { overflow-x: auto; }

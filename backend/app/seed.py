@@ -4,8 +4,8 @@ from app.db import connect, init_schema
 
 def _fill_media(conn, name: str, data_count: int, spare_count: int, active: str, seeded_bad: int | None) -> int:
     conn.execute(
-        "INSERT INTO media(name, data_count, spare_count, active, frozen) VALUES (?,?,?,?,?)",
-        (name, data_count, spare_count, active, "否"),
+        "INSERT INTO media(name, data_count, spare_count, active, frozen, block_count) VALUES (?,?,?,?,?,?)",
+        (name, data_count, spare_count, active, "否", data_count + spare_count),
     )
     media_id = conn.execute("SELECT id FROM media WHERE name=?", (name,)).fetchone()["id"]
     for phys in range(data_count):

@@ -1,11 +1,11 @@
 from __future__ import annotations
 import sqlite3
 from contextlib import contextmanager
-from app.config import DB_PATH
+from app.config import db_path
 
 
 def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=30)
+    conn = sqlite3.connect(db_path(), check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode=WAL")
@@ -24,6 +24,28 @@ def db():
         raise
     finally:
         conn.close()
+
+
+def _add_columns(conn: sqlite3.Connection) -> None:
+    """老库平滑加列，列已存在时跳过。"""
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(map_rows)").fetchall()}
+    additions = {
+        "stance": "TEXT NOT NULL DEFAULT '旧块'",
+        "old_phys": "INTEGER",
+        "old_generation": "INTEGER",
+        "old_payload": "TEXT NOT NULL DEFAULT ''",
+        "watermark": "TEXT NOT NULL DEFAULT ''",
+        "fixture": "TEXT NOT NULL DEFAULT ''",
+    }
+    for name, decl in additions.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE map_rows ADD COLUMN {name} {decl}")
+    media_cols = {r["name"] for r in conn.execute("PRAGMA table_info(media)").fetchall()}
+    if "block_count" not in media_cols:
+        conn.execute("ALTER TABLE media ADD COLUMN block_count INTEGER NOT NULL DEFAULT 0")
+        conn.execute(
+            "UPDATE media SET block_count=(SELECT COUNT(*) FROM blocks WHERE blocks.media_id=media.id)"
+        )
 
 
 def init_schema(conn: sqlite3.Connection) -> None:
@@ -99,5 +121,32 @@ def init_schema(conn: sqlite3.Connection) -> None:
           scrub TEXT NOT NULL,
           wear_limit INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS fixture_runs (
+          id INTEGER PRIMARY KEY,
+          name TEXT NOT NULL,
+          media_id INTEGER NOT NULL,
+          lba INTEGER NOT NULL,
+          stance TEXT NOT NULL,
+          watermark TEXT NOT NULL DEFAULT '',
+          cut_payload TEXT NOT NULL,
+          full_payload TEXT NOT NULL DEFAULT '',
+          cut_len INTEGER NOT NULL,
+          full_len INTEGER NOT NULL DEFAULT 0,
+          state TEXT NOT NULL,
+          snapshot TEXT NOT NULL DEFAULT '{}',
+          target_phys TEXT NOT NULL DEFAULT '[]',
+          at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS audit_rows (
+          id INTEGER PRIMARY KEY,
+          batch TEXT NOT NULL,
+          media_id INTEGER NOT NULL,
+          scope TEXT NOT NULL,
+          check_name TEXT NOT NULL,
+          status TEXT NOT NULL,
+          detail TEXT NOT NULL DEFAULT '',
+          at TEXT NOT NULL
+        );
         """
     )
+    _add_columns(conn)
